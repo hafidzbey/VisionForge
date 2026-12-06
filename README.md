@@ -4,6 +4,8 @@
 
 **Node-Based Computer Vision Workflow Builder & Local YOLO Inference Server**
 
+**Live Demo:** https://visionforge-mu.vercel.app (frontend demo with sample data; demo account on login page where shown)
+
 Design directed acyclic vision pipelines visually, inspect `.onnx` / `.pt` YOLO weights, run real-time local inference on images, webcams, or RTSP streams, and deploy every graph instantly as a production REST API & MJPEG stream service.
 
 <p>
