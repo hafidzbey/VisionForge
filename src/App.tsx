@@ -468,7 +468,7 @@ function VisionFlowWorkspace() {
     const nextLocked = !isWorkflowLocked;
     const existsInStore = workflows.some((w) => w.id === activeWorkflow.id);
 
-    if (user && existsInStore && activeWorkflow.id) {
+    if (user && user.email !== 'demo@visionforge.local' && existsInStore && activeWorkflow.id) {
       setLockingSaving(true);
       try {
         const res = await api.updateWorkflow(activeWorkflow.id, {
@@ -897,6 +897,12 @@ function VisionFlowWorkspace() {
   }, [commitDefinition, reactFlow, isWorkflowLocked, showToast]);
 
   async function handleSaveWorkflow(deployAfter = false) {
+    if (user?.email === 'demo@visionforge.local') {
+      setSavedSnapshot(JSON.stringify(definition));
+      setSavedNameSnapshot(activeWorkflow.name);
+      showToast('Demo mode: saved locally only — sample data, not persisted to a server.');
+      return;
+    }
     if (!user) {
       setAuthModalOpen(true);
       showToast('Sign in to save or deploy workflows.');
@@ -974,7 +980,7 @@ function VisionFlowWorkspace() {
         : undefined
     );
 
-    if (user) {
+    if (user && user.email !== 'demo@visionforge.local') {
       const res = await api.createWorkflow({
         name: customName,
         description: template.description,
@@ -1023,7 +1029,7 @@ function VisionFlowWorkspace() {
   async function handleAiCreateWorkflow(prompt: string, customName?: string) {
     const generated = await api.aiGenerateWorkflow({ prompt, customName });
 
-    if (user) {
+    if (user && user.email !== 'demo@visionforge.local') {
       const res = await api.createWorkflow({
         name: generated.name,
         description: generated.description,
@@ -1834,6 +1840,13 @@ function VisionFlowWorkspace() {
           api.register({ name, email, password })
         }
         onAuthSuccess={(token, authUser) => {
+          if (token === 'demo-frontend-only') {
+            setAuthToken(null);
+            setUser(authUser);
+            setNeedsSetup(false);
+            showToast('Demo mode: signed in as Demo User with sample workflow data.');
+            return;
+          }
           setAuthToken(token);
           setUser(authUser);
           setNeedsSetup(false);

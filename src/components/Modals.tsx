@@ -449,8 +449,22 @@ export function AuthModal({
 
   if (!open) return null;
 
+  function enterDemo() {
+    onAuthSuccess('demo-frontend-only', {
+      id: 'demo',
+      email: 'demo@visionforge.local',
+      name: 'Demo User',
+      role: 'demo',
+    });
+    onClose();
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode === 'login' && email.trim().toLowerCase() === 'demo@visionforge.local' && password === 'demo1234') {
+      enterDemo();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -594,6 +608,19 @@ export function AuthModal({
                 ? 'Create Account & Continue'
                 : 'Sign In'}
           </button>
+
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-[12px] text-amber-900">
+            <p className="font-semibold">Demo account</p>
+            <p className="mt-1 font-mono text-[11.5px]">demo@visionforge.local / demo1234</p>
+            <p className="mt-1">Frontend-only demo with sample workflow data — no server access.</p>
+            <button
+              type="button"
+              onClick={enterDemo}
+              className="mt-2 w-full rounded-lg bg-amber-500 py-2 text-[13px] font-semibold text-white hover:bg-amber-600"
+            >
+              Use demo account
+            </button>
+          </div>
         </form>
       </div>
     </div>
